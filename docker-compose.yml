@@ -1,0 +1,149 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------------------
+  # POSTGRES
+  # ---------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: ledger_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redStreet_db
+      POSTGRES_USER: ledger_user
+      POSTGRES_PASSWORD: ledger_pass
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # REDIS
+  # ---------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: ledger_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # MAILHOG (ARM compatible)
+  # ---------------------------------------------------
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: ledger_mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # BACKEND — LARAVEL OCTANE (SWOOLE)
+  # ---------------------------------------------------
+  backend:
+    build:
+      context: ./ecomm-backend
+    container_name: ledger_backend
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - ./ecomm-backend/.env.docker
+    working_dir: /var/www/html
+
+    # Shared volumes (CRITICAL FIX)
+    volumes:
+      - laravel_storage:/var/www/html/storage
+      - laravel_public:/var/www/html/public
+
+    command: >
+      php artisan octane:start
+      --server=swoole
+      --host=0.0.0.0
+      --port=8000
+
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # BACKEND NGINX (SERVES STORAGE FILES)
+  # ---------------------------------------------------
+  backend_nginx:
+    image: nginx:alpine
+    container_name: ledger_backend_nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8000:80"
+
+    volumes:
+      - ./nginx-backend.conf:/etc/nginx/conf.d/default.conf:ro
+
+      # Shared with backend
+      - laravel_public:/var/www/html/public:ro
+      - laravel_storage:/var/www/html/storage:ro
+
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # QUEUE WORKER
+  # ---------------------------------------------------
+  queue:
+    build:
+      context: ./ecomm-backend
+    container_name: ledger_queue
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - redis
+      - db
+    env_file:
+      - ./ecomm-backend/.env.docker
+    working_dir: /var/www/html
+
+    # Queue needs access to same storage (exports!)
+    volumes:
+      - laravel_storage:/var/www/html/storage
+      - laravel_public:/var/www/html/public
+
+    command: >
+      php artisan queue:work
+      --queue=default,exports,imports
+      --sleep=1
+      --tries=3
+
+    networks:
+      - ledger_net
+
+  # ---------------------------------------------------
+  # FRONTEND (React + NGINX)
+  # ---------------------------------------------------
+  frontend:
+    build:
+      context: ./ecomm-frontend
+    container_name: ledger_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend_nginx
+    ports:
+      - "5173:80"
+    networks:
+      - ledger_net
+
+networks:
+  ledger_net:
+
+volumes:
+  db_data:
+  laravel_storage:
+  laravel_public:

@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ================================
+   RedStreet Brand Tokens
+   ================================ */
+
+:root {
+  --rs-bg: #050608;
+  --rs-bg-alt: #0c0f16;
+  --rs-surface: rgba(15, 17, 26, 0.9);
+  --rs-surface-soft: rgba(20, 24, 35, 0.75);
+  --rs-border-subtle: rgba(255, 255, 255, 0.06);
+  --rs-border-strong: rgba(255, 255, 255, 0.12);
+
+  --rs-red: #c42324;
+  --rs-red-soft: rgba(196, 35, 36, 0.2);
+  --rs-red-strong: #f3403b;
+  --rs-amber: #ffb347;
+
+  --rs-text-main: #f9fafb;
+  --rs-text-muted: #9ca3af;
+  --rs-text-soft: #6b7280;
+
+  --rs-radius-lg: 1.25rem;
+  --rs-radius-xl: 1.75rem;
+}
+
+/* ================================
+   Global Base
+   ================================ */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply antialiased;
+  background: radial-gradient(circle at top left, #151823 0, #050608 45%, #000000 100%);
+  color: var(--rs-text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
+/* Subtle grid / noise overlay for depth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 0),
+    linear-gradient(120deg, rgba(196, 35, 36, 0.09), transparent, rgba(0, 0, 0, 0.4));
+  background-size: 16px 16px, 100% 100%;
+  opacity: 0.9;
+  mix-blend-mode: soft-light;
+  z-index: -1;
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.6);
+  border-radius: 999px;
+}
+
+/* ================================
+   Layout Shell
+   ================================ */
+
+.app-shell {
+  @apply min-h-screen flex flex-col;
+}
+
+.app-shell-main {
+  @apply flex-1 flex flex-col;
+}
+
+.app-shell-content {
+  @apply max-w-6xl w-full mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8;
+}
+
+/* ================================
+   Glass Cards / Surfaces
+   ================================ */
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-[var(--rs-border-subtle)] bg-[var(--rs-surface)] 
+    shadow-[0_22px_45px_rgba(0,0,0,0.65)] backdrop-blur-xl;
+  }
+
+  .card-soft {
+    @apply rounded-2xl border border-[var(--rs-border-subtle)] bg-[var(--rs-surface-soft)] 
+    shadow-[0_18px_38px_rgba(0,0,0,0.55)] backdrop-blur-lg;
+  }
+
+  .card-muted {
+    @apply rounded-xl border border-[var(--rs-border-subtle)] bg-black/40 
+    shadow-[0_14px_30px_rgba(0,0,0,0.55)] backdrop-blur-md;
+  }
+
+  /* ==========================
+     Buttons
+     ========================== */
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2
+      text-sm font-semibold tracking-wide 
+      bg-[var(--rs-red)] text-white
+      shadow-[0_12px_24px_rgba(196,35,36,0.45)]
+      hover:bg-[var(--rs-red-strong)] hover:shadow-[0_16px_30px_rgba(243,64,59,0.55)]
+      transition-all duration-200 ease-out
+      disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2
+      text-sm font-semibold tracking-wide
+      border border-[var(--rs-border-strong)] text-slate-100
+      bg-white/0
+      hover:bg-white/5 hover:border-[var(--rs-red-soft)]
+      hover:text-white
+      transition-all duration-200 ease-out;
+  }
+
+  .btn-pill {
+    @apply rounded-full px-3 py-1 text-xs font-medium bg-[var(--rs-red-soft)]
+      text-red-200 border border-[var(--rs-red-soft)];
+  }
+
+  /* ==========================
+     Badges / Chips
+     ========================== */
+
+  .badge {
+    @apply inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium;
+  }
+
+  .badge-soft {
+    @apply badge bg-white/5 border border-[var(--rs-border-subtle)] text-[var(--rs-text-muted)];
+  }
+
+  .badge-brand {
+    @apply badge bg-[var(--rs-red-soft)] text-red-100 border border-[var(--rs-red-soft)];
+  }
+
+  .badge-success {
+    @apply badge bg-emerald-500/10 text-emerald-300 border border-emerald-400/40;
+  }
+
+  .badge-warning {
+    @apply badge bg-amber-500/10 text-amber-300 border border-amber-400/40;
+  }
+
+  .badge-danger {
+    @apply badge bg-red-500/10 text-red-300 border border-red-400/40;
+  }
+
+  /* ==========================
+     Tables
+     ========================== */
+
+  .table-shell {
+    @apply w-full overflow-hidden rounded-2xl border border-[var(--rs-border-subtle)]
+      bg-black/40 backdrop-blur-lg;
+  }
+
+  .table-header {
+    @apply bg-white/5 border-b border-[var(--rs-border-subtle)];
+  }
+
+  .table-header-cell {
+    @apply px-4 py-3 text-xs font-medium tracking-wide uppercase text-[var(--rs-text-soft)];
+  }
+
+  .table-row {
+    @apply border-b border-white/5 hover:bg-white/5 transition-colors duration-150;
+  }
+
+  .table-cell {
+    @apply px-4 py-3 text-sm text-slate-100;
+  }
+
+  /* ==========================
+     Modal
+     ========================== */
+
+  .modal-backdrop {
+    @apply fixed inset-0 z-40 flex items-center justify-center 
+      bg-black/70 backdrop-blur-xl;
+  }
+
+  .modal-panel {
+    @apply relative w-full max-w-xl md:max-w-2xl 
+      rounded-3xl border border-[var(--rs-border-strong)]
+      bg-gradient-to-br from-black/80 via-[#111318]/95 to-[#1a1010]/95
+      shadow-[0_26px_52px_rgba(0,0,0,0.85)] 
+      backdrop-blur-2xl p-6 md:p-8;
+  }
+
+  .modal-title-chip {
+    @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold 
+      bg-[var(--rs-red-soft)] text-red-100 uppercase tracking-[0.16em];
+  }
+
+  /* ==========================
+     Text + Utility
+     ========================== */
+
+  .text-muted {
+    color: var(--rs-text-muted);
+  }
+
+  .text-soft {
+    color: var(--rs-text-soft);
+  }
+
+  .text-brand {
+    color: var(--rs-red-strong);
+  }
+
+  .ring-brand-glow {
+    box-shadow:
+      0 0 0 1px rgba(196, 35, 36, 0.35),
+      0 18px 45px rgba(0, 0, 0, 0.8),
+      0 0 40px rgba(196, 35, 36, 0.4);
+  }
+
+  .divider-soft {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
+  }
+}
+
+/* additonal designs index.css */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 0, 0, 0.35);
+  border-radius: 999px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
